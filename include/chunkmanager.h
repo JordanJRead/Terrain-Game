@@ -16,14 +16,14 @@ class CameraI;
 
 class ChunkManager {
 public:
-	ChunkManager(int qualityCount, int bufferBindingIndex, float terrainSpan, int chunkCount, const CommonBufferTypes::TerrainParams& terrainParams);
+	ChunkManager(int bufferBindingIndex, int qualityCount, float terrainSpan, int chunkCount, const CommonBufferTypes::TerrainParams& terrainParams);
 	void renderUI();
 
 	float getChunkWidth() const { return mTerrainSpan / mChunkCount; }
 	float getTerrainSpan() const { return mTerrainSpan; }
 	void populateBuffers(const CameraI& camera, bool skipShells = false, bool forceLowQuality = false, bool frustumCulling = true, bool simpleWater = true);
-	std::optional<std::pair<const VertexArray&, int>> flushSomeTerrain();
-	std::optional<std::pair<const VertexArray&, int>> flushSomeWater();
+	std::optional<std::pair<const PlaneGPU&, int>> flushSomeTerrain();
+	std::optional<std::pair<const PlaneGPU&, int>> flushSomeWater();
 
 private:
 	BUF mChunkDataBuffer;

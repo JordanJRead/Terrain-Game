@@ -10,7 +10,6 @@
 #include "planephysics.h"
 #include "planegpu.h"
 #include "openglbuffer.h"
-#include <iostream>
 
 App::App(int screenWidth, int screenHeight, GLFWwindow* window)
 	: mCamera{ screenWidth, screenHeight, {0, 20, 0} } // x = 2883548 for farlands
@@ -19,10 +18,10 @@ App::App(int screenWidth, int screenHeight, GLFWwindow* window)
 	, mScreenHeight{ screenHeight }
 	, mTerrainRenderer{ screenWidth, screenHeight, mCamera.getPosition() }
 	, mFramebuffer{ 1, screenWidth, screenHeight, GL_RGBA32F }
-	, mScreenQuad{ VertexArray::createScreenVertexArray() }
 {
 	glfwSetWindowUserPointer(mWindow, this);
-	glfwSetCursorPosCallback(mWindow, mouseCallback);
+	glfwSetCursorPosCallback(mWindow, mousePositionCallback);
+	glfwSetMouseButtonCallback(mWindow, mouseClickCallback);
 	glfwSetKeyCallback(mWindow, keyCallback);
 	glfwSetInputMode(mWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 	glEnable(GL_MULTISAMPLE);
@@ -68,9 +67,8 @@ void App::loop() {
 		mCamera.move(mWindow, (float)deltaTime, physicsPlane);
 
 		/// Rendering
-		mFramebuffer.use();
-		glClearColor(0.5f, 0.5f, 0.5f, 1);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		mFramebuffer.clear({0.5f, 0.5f, 0.5f, 1}, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
 		// UI
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplGlfw_NewFrame();
@@ -97,20 +95,39 @@ void App::loop() {
 		}
 
 		// Terrain
-		mTerrainRenderer.render(mCamera, (float)glfwGetTime(), mFramebuffer);
+		mTerrainRenderer.render(mCamera, (float)glfwGetTime(), mFramebuffer, mDebugFragPos);
+		if (mDebugFragPos != glm::ivec2{-1, -1}) {
+			mDebugFragPos = glm::ivec2{ -1, -1 };
+		}
 
 		// Gamma
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 		glViewport(0, 0, mScreenWidth, mScreenHeight);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		mGammaShader.setRenderData(mFramebuffer.getColourTex(0), mTerrainRenderer.getDeferredRenderer().getNoise());
-		mGammaShader.render(mScreenQuad);
+		mGammaShader.render(nullptr, mScreenQuad, mFramebuffer.getColourTex(0), mTerrainRenderer.getDeferredRenderer().getNoise());
 
 		// Debug physics plane
 		if (mShowPhysicsPlane) {
 			PlaneGPU gpuPlane{ physicsPlane };
-			mPhysicsShader.render(gpuPlane.getVertexArray());
+			mPhysicsShader.render(nullptr, gpuPlane);
 		}
+
+		//auto debugData{ mTerrainRenderer.getDebugData() };
+		//if (debugData.hasData) {
+		//	glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 0, -1, "Debug Line");
+		//	mLineShader.render(nullptr, debugData.worldStart, debugData.worldEnd, InputSpace::World, { 0, 0, 1 }, { 1, 0, 0 });
+		//	int w, h;
+		//	glfwGetFramebufferSize(mWindow, &w, &h);
+
+		//	for (size_t i{ 0 }; i < debugData.currentPointCount; ++i) {
+		//		float t{ debugData.pointLine[i].w };
+		//		mCircleShader.render(nullptr, debugData.pointLine[i], 0.01f, InputSpace::World, t * glm::vec3{0, 0, 1}, (float)w / h);
+		//		mCircleShader.render(nullptr, debugData.pointScene[i], 0.01f, InputSpace::World, t * glm::vec3{ 0, 1, 0 }, (float)w / h);
+		//		mCircleShader.render(nullptr, glm::vec4{ debugData.pointUV[i], 0, 1 }, 0.01f, InputSpace::UV, t * glm::vec3{ 1, 1, 0 }, (float)w / h);
+		//	}
+		//	mCircleShader.render(nullptr, debugData.worldEnd, 0.013f, InputSpace::World, { 1, 1, 1 }, (float)w / h);
+		//	glPopDebugGroup();
+		//}
 
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

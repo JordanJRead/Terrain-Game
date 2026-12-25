@@ -35,7 +35,7 @@ namespace CommonBufferTypes {
 		bool operator==(const TerrainParams&) const = default;
 
 		static TerrainParams getDefaultValue() {
-			return TerrainParams {
+			return TerrainParams{
 				.octaveCount = 15,
 				.smoothOctaveCount = 6,
 				.initialAmplitude = 250,
@@ -52,6 +52,54 @@ namespace CommonBufferTypes {
 				.lakeStrength = 40,
 				.lakeExponent = 100
 			};
+		}
+	};
+
+	struct ScreenSpaceReflectionParams {
+		float maxWorldDistance{};
+		int stepCount{};
+		int binarySearchSteps{};
+		bool fadeOutTowardsCamera{};
+		bool fadeOutDepth{};
+		bool enforceDepthCheck{};
+		bool fadeOutDistance{};
+
+		bool operator==(const ScreenSpaceReflectionParams&) const = default;
+
+		static ScreenSpaceReflectionParams getDefaultValue() {
+			return ScreenSpaceReflectionParams{
+				.maxWorldDistance = 1100,
+				.stepCount = 20,
+				.binarySearchSteps = 4,
+				.fadeOutTowardsCamera = true,
+				.fadeOutDepth = true,
+				.fadeOutDistance = true,
+			};
+		}
+	};
+
+	struct DebugData {
+		bool hasData;
+		glm::vec3 worldStart;
+		glm::vec3 worldEnd;
+		int maxPointCount;
+		int currentPointCount;
+		float tCurrent;
+		float tVisible;
+		std::array<glm::vec4, 1000> pointLine;
+		std::array<glm::vec4, 1000> pointScene;
+		std::array<glm::vec2, 1000> pointUV;
+
+		bool operator==(const DebugData&) const = default;
+
+		static DebugData getDefaultValue() {
+			DebugData value;
+			value.hasData = false;
+			value.worldStart = {};
+			value.worldEnd = {};
+			value.maxPointCount = 1000;
+			value.currentPointCount = 0;
+			return value;
 		}
 	};
 
@@ -75,7 +123,7 @@ namespace CommonBufferTypes {
 		float shellAmbientOcclusion{};
 
 		static ArtisticParams getDefaultValue() {
-			return ArtisticParams {
+			return ArtisticParams{
 				.terrainScale = 58,
 				.maxViewDistance = 1,
 				.fogEncroach = 1,
@@ -155,7 +203,7 @@ namespace CommonBufferTypes {
 				.sunBrightness = 25.0f,
 				.moonColour = {255 / 255.0f, 255 / 255.0f, 255 / 255.0f},
 				.moonBrightness = 0.1f,
-				.starColour     = {255 / 255.0f, 255 / 255.0f, 255 / 255.0f},
+				.starColour = {255 / 255.0f, 255 / 255.0f, 255 / 255.0f},
 				.starBrightness = 2
 			};
 		}
@@ -259,7 +307,7 @@ namespace CommonBufferTypes {
 				.mieDensity = 0,// 0.06f * 0.0001F,
 				.rayleighG = 0,
 				.mieG = 0.957f,
-				.rayAtmosphereStepCount = 30,
+				.rayAtmosphereStepCount = 20,
 				.raySunStepCount = 3,
 				.brightness = 25,
 				.ditherStrength = 1.8f,
