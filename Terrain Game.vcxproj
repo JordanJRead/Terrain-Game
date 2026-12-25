@@ -251,7 +251,6 @@
     <ClCompile Include="src\shaders\shadercircle.cpp" />
     <ClCompile Include="src\shaders\shaderi.cpp" />
     <ClCompile Include="src\shaders\shaderline.cpp" />
-    <ClCompile Include="src\shaders\shaderskyfog.cpp" />
     <ClCompile Include="src\shaders\shaderterraindeferred.cpp" />
     <ClCompile Include="src\shaders\shadergamma.cpp" />
     <ClCompile Include="src\shaders\shaderplane.cpp" />
@@ -311,7 +310,6 @@
     <ClInclude Include="include\random.h" />
     <ClInclude Include="include\shaders\shaderi.h" />
     <ClInclude Include="include\shaderheader.h" />
-    <ClInclude Include="include\shaders\shaderskyfog.h" />
     <ClInclude Include="include\shaders\shaderterraindeferred.h" />
     <ClInclude Include="include\shaders\shadergamma.h" />
     <ClInclude Include="include\shaders\shaderplane.h" />
