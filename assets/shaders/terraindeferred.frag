@@ -97,10 +97,6 @@ void main() {
 	float spec = isShell ? 0 : pow(max(dot(normal, halfWay), 0), waterParams.specExp); // TODO spec
 	spec *= wet * wet;
 
-	vec3 sunColour = colours.sunColour * colours.sunBrightness;
-
-
-
 	float sunShadow  = isPointInSunShadow(worldPos, normal, true);
 	float moonShadow  = isPointInMoonShadow(worldPos, normal, true);
 		

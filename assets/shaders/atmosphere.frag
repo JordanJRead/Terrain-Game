@@ -20,10 +20,10 @@ uniform sampler2D GBuffer_WaterNormal;
 uniform sampler2D sceneSource;
 uniform ivec2 debugFragCoord;
 
-vec3 fresnelColour(vec3 normal, vec3 direction) {
+float fresnelFactor(vec3 normal, vec3 direction) {
 	float n = 1.333;
 	float f0 = pow((n - 1) / (n + 1), 5.0);
-	return vec3(f0 + (1 - f0) * pow(max(1 - dot(normal, direction), 0), 5.0));
+	return f0 + (1 - f0) * pow(max(1 - dot(normal, direction), 0), 5.0);
 }
 
 void main() {

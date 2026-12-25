@@ -20,10 +20,10 @@ uniform sampler2D GBuffer_WaterNormal;
 uniform sampler2D sceneSource;
 uniform ivec2 debugFragCoord;
 
-vec3 fresnelColour(vec3 normal, vec3 direction) {
+float fresnelFactor(vec3 normal, vec3 direction) {
 	float n = 1.333;
 	float f0 = pow((n - 1) / (n + 1), 5.0);
-	return vec3(f0 + (1 - f0) * pow(max(1 - dot(normal, direction), 0), 5.0));
+	return f0 + (1 - f0) * pow(max(1 - dot(normal, direction), 0), 5.0);
 }
 
 void main() {
@@ -79,9 +79,33 @@ void main() {
 
 	vec3 reflectedColour = mix(skyColour, texture(sceneSource, reflectedUV).rgb, ssrConfidence);
 
-	vec3 fresnel = fresnelColour(waterNormal, reflectedDirection);
+	float fresnel = fresnelFactor(waterNormal, reflectedDirection);
 
-	vec3 finalColour = reflectedColour * fresnel + colours.waterColour * (vec3(1) - fresnel);
+
+
+
+	
+	float sunShadow  = isPointInSunShadow(waterWorldPos, waterNormal, true);
+	float moonShadow  = isPointInMoonShadow(waterWorldPos, waterNormal, true);
+		
+	vec3 sunColourHittingHere  = (1 - sunShadow)  * colours.sunColour * colours.sunBrightness  * exp(-(opticalDepth(waterWorldPos,  perFrameInfo.dirToSun, true) * atmosphereInfo.rayleighScattering + opticalDepth(waterWorldPos,  perFrameInfo.dirToSun, false) * atmosphereInfo.mieScattering));
+	vec3 moonColourHittingHere = (1 - moonShadow) * colours.moonColour * colours.moonBrightness * exp(-(opticalDepth(waterWorldPos, -perFrameInfo.dirToSun, true) * atmosphereInfo.rayleighScattering + opticalDepth(waterWorldPos, -perFrameInfo.dirToSun, false) * atmosphereInfo.mieScattering));
+
+	float sunDot = max(0, dot(waterNormal, perFrameInfo.dirToSun));
+	float moonDot = max(0, dot(waterNormal, -perFrameInfo.dirToSun));
+
+	float ambientDot = mix((sunDot + 1) / 2, (moonDot + 1) / 2, perFrameInfo.nightStrength);
+
+	vec3 dayAmbient = vec3(1);
+	vec3 nightAmbient = vec3(0.02);
+	vec3 ambientLight = mix(dayAmbient, nightAmbient, perFrameInfo.nightStrength);
+
+	vec3 finalWaterColour = colours.waterColour * (sunDot * sunColourHittingHere + moonDot * moonColourHittingHere + ambientDot * ambientLight);
+
+
+
+
+	vec3 finalColour = mix(finalWaterColour, reflectedColour, fresnel);
 
 	FragColour = vec4(finalColour, 1);
 }
