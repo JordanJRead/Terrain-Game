@@ -35,7 +35,7 @@ namespace CommonBufferTypes {
 		bool operator==(const TerrainParams&) const = default;
 
 		static TerrainParams getDefaultValue() {
-			return TerrainParams {
+			return TerrainParams{
 				.octaveCount = 15,
 				.smoothOctaveCount = 6,
 				.initialAmplitude = 250,
@@ -123,7 +123,7 @@ namespace CommonBufferTypes {
 		float shellAmbientOcclusion{};
 
 		static ArtisticParams getDefaultValue() {
-			return ArtisticParams {
+			return ArtisticParams{
 				.terrainScale = 58,
 				.maxViewDistance = 1,
 				.fogEncroach = 1,
@@ -203,7 +203,7 @@ namespace CommonBufferTypes {
 				.sunBrightness = 25.0f,
 				.moonColour = {255 / 255.0f, 255 / 255.0f, 255 / 255.0f},
 				.moonBrightness = 0.1f,
-				.starColour     = {255 / 255.0f, 255 / 255.0f, 255 / 255.0f},
+				.starColour = {255 / 255.0f, 255 / 255.0f, 255 / 255.0f},
 				.starBrightness = 2
 			};
 		}
@@ -307,7 +307,7 @@ namespace CommonBufferTypes {
 				.mieDensity = 0,// 0.06f * 0.0001F,
 				.rayleighG = 0,
 				.mieG = 0.957f,
-				.rayAtmosphereStepCount = 30,
+				.rayAtmosphereStepCount = 20,
 				.raySunStepCount = 3,
 				.brightness = 25,
 				.ditherStrength = 1.8f,
