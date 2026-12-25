@@ -110,11 +110,11 @@ void main() {
 	float sunDot = max(0, dot(normal, perFrameInfo.dirToSun));
 	float moonDot = max(0, dot(normal, -perFrameInfo.dirToSun));
 
-	float ambientDot = mix((moonDot + 1) / 2, (sunDot + 1) / 2, perFrameInfo.nightStrength);
+	float ambientDot = mix((sunDot + 1) / 2, (moonDot + 1) / 2, perFrameInfo.nightStrength);
 
 	vec3 dayAmbient = vec3(1);
 	vec3 nightAmbient = vec3(0.02);
-	vec3 ambientLight = mix(nightAmbient, dayAmbient, perFrameInfo.nightStrength);
+	vec3 ambientLight = mix(dayAmbient, nightAmbient, perFrameInfo.nightStrength);
 
 	vec3 colourOfObject = albedo * (sunDot * sunColourHittingHere + moonDot * moonColourHittingHere + ambientDot * ambientLight);
 

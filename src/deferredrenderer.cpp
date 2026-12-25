@@ -4,6 +4,7 @@
 #include "terrainimageset.h"
 #include "shadowmapper.h"
 #include "constants.h"
+#include "scopeddebuggroup.h"
 
 DeferredRenderer::DeferredRenderer(int screenWidth, int screenHeight)
 	: mGeometryFramebuffer{ 6, screenWidth, screenHeight, GL_RGB32F }
@@ -13,7 +14,7 @@ DeferredRenderer::DeferredRenderer(int screenWidth, int screenHeight)
 	, mShaderWaterGeometry{ "assets/shaders/watergeometrypass.vert", "assets/shaders/watergeometrypass.frag", std::array{4, 5} }
 	, mShaderTerrainDeferred{ "assets/shaders/terraindeferred.vert", "assets/shaders/terraindeferred.frag" }
 	, mShaderWaterDeferred{ "assets/shaders/waterdeferred.vert", "assets/shaders/waterdeferred.frag" }
-	//, mShaderSkyAndFog{ "assets/shaders/skyfog.vert", "assets/shaders/skyfog.frag" }
+	, mShaderAtmosphere{ "assets/shaders/atmosphere.vert", "assets/shaders/atmosphere.frag" }
 {
 }
 
@@ -32,7 +33,16 @@ void DeferredRenderer::doDeferredShading(const FramebufferColour* const targetFr
 	mShadedTerrainFramebuffer.clear({ -1, -1, -1, -1 }, GL_COLOR_BUFFER_BIT);
 	mShadedTerrainAndWaterFramebuffer.clear({ -1, -1, -1, -1 }, GL_COLOR_BUFFER_BIT);
 
-	mShaderTerrainDeferred.render(&mShadedTerrainFramebuffer, screenQuad, terrainImageSet, mGeometryFramebuffer, mBlueNoise, shadowMapperSun, shadowMapperMoon);
-	mShaderWaterDeferred.render(targetFramebuffer, screenQuad, mShadedTerrainFramebuffer.getColourTex(0), mGeometryFramebuffer, mBlueNoise, shadowMapperSun, shadowMapperMoon, debugFragPos); // Will copy shaded terrain buffer too TODO add src texture?
-	//mShaderSkyAndFog.render(targetFramebuffer, screenQuad, mShadedTerrainAndWaterFramebuffer, shadowMapperSun, shadowMapperMoon);
+	{
+		ScopedDebugGroup d{ "Terrain Colour" };
+		mShaderTerrainDeferred.render(&mShadedTerrainFramebuffer, screenQuad, terrainImageSet, mGeometryFramebuffer, mBlueNoise, shadowMapperSun, shadowMapperMoon);
+	}
+	{
+		ScopedDebugGroup d{ "Water" };
+		mShaderWaterDeferred.render(&mShadedTerrainAndWaterFramebuffer, screenQuad, mShadedTerrainFramebuffer.getColourTex(0), mGeometryFramebuffer, mBlueNoise, shadowMapperSun, shadowMapperMoon, debugFragPos);
+	}
+	{
+		ScopedDebugGroup d{ "Atmosphere" };
+		mShaderAtmosphere.render(targetFramebuffer, screenQuad, mShadedTerrainAndWaterFramebuffer.getColourTex(0), mGeometryFramebuffer, mBlueNoise, shadowMapperSun, shadowMapperMoon, debugFragPos);
+	}
 }

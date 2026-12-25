@@ -5,7 +5,7 @@
 #include "shaders/shaderterraindeferred.h"
 #include "shaders/shaderwaterdeferred.h"
 #include "shaders/shaderchunkgeometry.h"
-#include "shaders/shaderskyfog.h"
+#include "shaders/shaderatmosphere.h"
 #include "noise.h"
 
 class TerrainImageSet;
@@ -24,7 +24,7 @@ public:
 	ShaderChunkGeometry mShaderWaterGeometry;
 	ShaderTerrainDeferred mShaderTerrainDeferred;
 	ShaderWaterDeferred mShaderWaterDeferred;
-	//ShaderSkyFog mShaderSkyAndFog;
+	ShaderAtmosphere mShaderAtmosphere;
 
 	FramebufferColour mGeometryFramebuffer; // (terrainGroundWorldPos), (terrainWorldPos), (terrainNormal), (shellProgress, mountain, doesTexelExist), (waterWorldPos), (waterNormal)
 	FramebufferColour mShadedTerrainFramebuffer;

@@ -156,6 +156,9 @@
     <ClCompile Include="src\shaders\shadercircle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\shaders\shaderatmosphere.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Library Include="libraries\glfw3dll.lib" />
@@ -341,6 +344,12 @@
     <ClInclude Include="include\shaders\inputspace.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\shaders\shaderatmosphere.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\scopeddebuggroup.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\shaders\_headermath.glsl" />
@@ -385,5 +394,7 @@
     <None Include="assets\shaders\line.vert" />
     <None Include="assets\shaders\_headerscreenmarch.glsl" />
     <None Include="assets\shaders\_headeratmosphere.glsl" />
+    <None Include="assets\shaders\atmosphere.frag" />
+    <None Include="assets\shaders\atmosphere.vert" />
   </ItemGroup>
 </Project>

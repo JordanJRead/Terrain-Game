@@ -9,30 +9,8 @@ float phase(float cosTheta, float g) {
 	return 1 / (4 * PI) * (1 - g * g) / pow(1 + g * g - 2 * g * cosTheta, 3 / 2);
 }
 
-vec3 lightReceived(vec3 rayPos, vec3 rayDir, bool isSky, vec3 worldPosOfVisibleObject, vec3 albedo, vec3 normal = vec3(0), bool doShadows = true, bool water = false) {
+vec3 lightReceived(vec3 rayPos, vec3 rayDir, bool isSky, vec3 worldPosOfVisibleObject, vec3 albedo, vec3 normal = vec3(0), bool doShadows = true) {
 	vec3 colourOfObject = albedo;
-	if (water) // temporary, will rework deferred renderer soon
-		return colourOfObject;
-	if (!isSky) {
-		float sunShadow = isPointInSunShadow(worldPosOfVisibleObject, normal, true);
-		float moonShadow = isPointInMoonShadow(worldPosOfVisibleObject, normal, true);
-
-		vec3 sunColourHittingHere = (1 - sunShadow) * colours.sunColour * colours.sunBrightness * exp(-(opticalDepth(worldPosOfVisibleObject, perFrameInfo.dirToSun, true) * atmosphereInfo.rayleighScattering + opticalDepth(worldPosOfVisibleObject, perFrameInfo.dirToSun, false) * atmosphereInfo.mieScattering));
-		vec3 moonColourHittingHere = (1 - moonShadow) * colours.moonColour * colours.moonBrightness * exp(-(opticalDepth(worldPosOfVisibleObject, -perFrameInfo.dirToSun, true) * atmosphereInfo.rayleighScattering + opticalDepth(worldPosOfVisibleObject, -perFrameInfo.dirToSun, false) * atmosphereInfo.mieScattering));
-
-		float sunDot = dot(normal, perFrameInfo.dirToSun);
-		float moonDot = dot(normal, -perFrameInfo.dirToSun);
-		sunDot = max(sunDot, 0);
-		moonDot = max(moonDot, 0);
-
-		float ambientDot = mix((moonDot + 1) / 2, (sunDot + 1) / 2, perFrameInfo.nightStrength);
-
-		vec3 dayAmbient = vec3(1);
-		vec3 nightAmbient = vec3(0.02);
-		vec3 ambient = perFrameInfo.nightStrength * nightAmbient + (1 - perFrameInfo.nightStrength) * dayAmbient;
-
-		colourOfObject = albedo * (sunDot * sunColourHittingHere + moonDot * moonColourHittingHere + ambientDot * ambient);
-	}
 
 	vec2 ts = rayAtmosphereIntersection(rayPos, rayDir);
 	if (ts.x < 0 && ts.y < 0)
