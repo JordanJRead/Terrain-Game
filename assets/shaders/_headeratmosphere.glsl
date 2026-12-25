@@ -46,8 +46,8 @@ vec3 lightReceived(vec3 rayPos, vec3 rayDir, bool isSky, vec3 worldPosOfVisibleO
 
 		// todo dont calculate if in shadow
 		float toSunRayleighOpticalDepth = inSunShadow ? 0 : opticalDepth(samplePos, perFrameInfo.dirToSun, true);
-		float toMoonRayleighOpticalDepth = inSunShadow ? 0 : opticalDepth(samplePos, -perFrameInfo.dirToSun, true);
-		float toSunMieOpticalDepth = inMoonShadow ? 0 : opticalDepth(samplePos, perFrameInfo.dirToSun, false);
+		float toMoonRayleighOpticalDepth = inMoonShadow ? 0 : opticalDepth(samplePos, -perFrameInfo.dirToSun, true);
+		float toSunMieOpticalDepth = inSunShadow ? 0 : opticalDepth(samplePos, perFrameInfo.dirToSun, false);
 		float toMoonMieOpticalDepth = inMoonShadow ? 0 : opticalDepth(samplePos, -perFrameInfo.dirToSun, false);
 
 		float cosThetaSun = dot(rayDir, perFrameInfo.dirToSun);
