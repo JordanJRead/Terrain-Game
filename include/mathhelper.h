@@ -33,7 +33,7 @@ namespace MathHelper {
 		return { minI, min };
 	}
 
-	float starBrightnessAtTime(float time);
+	float starBrightnessAtTime(float time, float exp = 30, float totalExp = 1);
 
 	glm::vec3 getClosestWorldStepPosition(const glm::vec3 pos, float stepSize);
 

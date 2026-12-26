@@ -40,7 +40,8 @@ protected:
 		glUniform2iv(glGetUniformLocation(mID, name.data()), 1, glm::value_ptr(v));
 	}
 	void setFloat(std::string_view name, float f) const {
-		glUniform1f(glGetUniformLocation(mID, name.data()), f);
+		auto location = glGetUniformLocation(mID, name.data());
+		glUniform1f(location, f);
 	}
 	void setUInt(std::string_view name, unsigned int n) const {
 		glUniform1ui(glGetUniformLocation(mID, name.data()), n);
@@ -49,7 +50,7 @@ protected:
 		glUniform1i(glGetUniformLocation(mID, name.data()), n);
 	}
 	void setBool(std::string_view name, bool b) const {
-		glUniform1ui(glGetUniformLocation(mID, name.data()), b);
+		glUniform1i(glGetUniformLocation(mID, name.data()), (int)b);
 	}
 };
 

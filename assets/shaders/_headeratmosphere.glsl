@@ -89,12 +89,14 @@ vec3 getStarColour(vec3 dir) {
 	float theta = -perFrameInfo.dayTime * PI;
 	vec3 rotatedDir = mat3(perFrameInfo.starRotationMatrix) * dir;
 
+	// Sun
 	if (dot(dir, perFrameInfo.dirToSun) > cos(radians(atmosphereInfo.sunSizeDeg))) {
-		return colours.sunColour * colours.sunBrightness;
+		return colours.sunColour * colours.sunBrightness * artisticParams.sunSkyBrightnessFactor;
 	}
 
+	// Moon
 	if (dot(dir, -perFrameInfo.dirToSun) > cos(radians(atmosphereInfo.sunSizeDeg))) {
-		return colours.moonColour * colours.moonBrightness;
+		return colours.moonColour * colours.moonBrightness * artisticParams.moonSkyBrightnessFactor;
 	}
 
 	int ySplitIndex = clamp(getSplitIndex(rotatedDir), 0, STARYSPLITCOUNT - 1);

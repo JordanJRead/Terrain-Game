@@ -69,9 +69,8 @@ glm::vec3 MathHelper::getDirToSun(float dayTime) {
 	return glm::vec3{ glm::cos(theta), glm::sin(theta), 0 };
 }
 
-float MathHelper::starBrightnessAtTime(float time) {
-	constexpr int n{ 30 };
-	return (0 <= time && time <= 1) ? (pow(2, n - 1) * pow(time - 0.5, n)) : (-pow(2, n - 1) * pow(time - 1.5, n)) + 1;
+float MathHelper::starBrightnessAtTime(float time, float exp, float totalExp) {
+	return pow((0 <= time && time <= 1) ? (pow(2, exp - 1) * pow(time - 0.5, exp)) : (-pow(2, exp - 1) * pow(time - 1.5, exp)) + 1, totalExp);
 }
 
 int MathHelper::getClosestInt(float x) {
@@ -131,7 +130,7 @@ glm::vec3 MathHelper::randUnitVector3() {
 		b = Random::getFloat() * 2 - 1;
 		c = Random::getFloat() * 2 - 1;
 	}
-	return glm::vec3{ a, b, c } / glm::length(glm::vec3{a, b, c});
+	return glm::vec3{ a, b, c } / glm::length(glm::vec3{ a, b, c });
 }
 
 glm::vec2 MathHelper::quinticInterpolation(glm::vec2 t) {

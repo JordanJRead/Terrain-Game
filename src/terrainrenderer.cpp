@@ -256,6 +256,22 @@ void TerrainRenderer::updateAndRenderUI(const glm::vec3& cameraPos, bool renderU
 
 		ImGui::DragFloat("Shell ambient occlusion", &mArtisticParams.mValue.shellAmbientOcclusion, 0.001f, 0, 1);
 
+		ImGui::DragFloat("Sun sky brightness factor", &mArtisticParams.mValue.sunSkyBrightnessFactor, 0.05f, 0);
+
+		ImGui::DragFloat("Moon sky brightness factor", &mArtisticParams.mValue.moonSkyBrightnessFactor, 0.05f, 0);
+
+		ImGui::DragFloat("Day bloom threshold", &mArtisticParams.mValue.dayBloomThreshold, 0.001f, 0);
+
+		ImGui::DragFloat("Night bloom threshold", &mArtisticParams.mValue.nightBloomThreshold, 0.001f, 0);
+
+		ImGui::DragFloat("Bloom percentage falloff", &mArtisticParams.mValue.bloomPercentageFalloff, 0.001f, 0, 1);
+
+		ImGui::DragFloat("Bloom blur standard deviation", &mBloomBlurStandardDeviation, 0.01f);
+
+		ImGui::DragFloat("Bloom night inner exp", &mBloomInnerExp, 0.01f);
+
+		ImGui::DragFloat("Bloom night outer exp", &mBloomOuterExp, 0.01f);
+
 		ImGui::End();
 		mArtisticParams.mValue.maxViewDistance = mChunkManager.getTerrainSpan() * 0.5f * 0.95f;
 		mArtisticParams.mValue.fogEncroach = mArtisticParams.mValue.maxViewDistance * 0.1f;
@@ -325,7 +341,7 @@ void TerrainRenderer::render(const CameraPlayer& camera, float time, const Frame
 
 	// Render skybox
 	if (!mDoDeferredRendering) {
-		mPerFrameInfo.mValue.fromData(camera, dirToSun, time, mDayTime);
+		mPerFrameInfo.mValue.fromData(camera, dirToSun, time, mDayTime, mArtisticParams.mValue.dayBloomThreshold, mArtisticParams.mValue.nightBloomThreshold, mBloomInnerExp, mBloomOuterExp);
 		mPerFrameInfo.updateGPU();
 		mSkyboxShader.render(&targetFramebuffer, mCubeVertices, mDaySkybox);
 	}
@@ -383,7 +399,7 @@ void TerrainRenderer::render(const CameraPlayer& camera, float time, const Frame
 		}
 		glDisable(GL_CULL_FACE);
 
-		mPerFrameInfo.mValue.fromData(camera, dirToSun, time, mDayTime);
+		mPerFrameInfo.mValue.fromData(camera, dirToSun, time, mDayTime, mArtisticParams.mValue.dayBloomThreshold, mArtisticParams.mValue.nightBloomThreshold, mBloomInnerExp, mBloomOuterExp);
 		mPerFrameInfo.updateGPU();
 		{
 			ScopedDebugGroup d{ "Deferred Pass" };
@@ -411,7 +427,7 @@ void TerrainRenderer::render(const CameraPlayer& camera, float time, const Frame
 				vertexData.push_back(orthoPoint.z);
 			}
 			orthoVertexArray.create(vertexData, indices, layout);
-			mPerFrameInfo.mValue.fromData(camera, dirToSun, time, mDayTime);
+			mPerFrameInfo.mValue.fromData(camera, dirToSun, time, mDayTime, mArtisticParams.mValue.dayBloomThreshold, mArtisticParams.mValue.nightBloomThreshold, mBloomInnerExp, mBloomOuterExp);
 			mPerFrameInfo.updateGPU();
 			glm::vec3 colour = { 0, 0, 0 };
 			colour[i] = 1;
@@ -421,7 +437,7 @@ void TerrainRenderer::render(const CameraPlayer& camera, float time, const Frame
 }
 
 void TerrainRenderer::renderTerrain(const FramebufferI& targetFramebuffer, const CameraI& camera, const glm::vec3& playerCameraPosition, ShaderChunk& terrainShader, ShaderChunk& waterShader, const glm::vec3& dirToSun, float time, bool depthPass, bool forceLowQuality) {
-	mPerFrameInfo.mValue.fromData(camera, dirToSun, time, mDayTime);
+	mPerFrameInfo.mValue.fromData(camera, dirToSun, time, mDayTime, mArtisticParams.mValue.dayBloomThreshold, mArtisticParams.mValue.nightBloomThreshold, mBloomInnerExp, mBloomOuterExp);
 	mPerFrameInfo.updateGPU();
 
 	mChunkManager.populateBuffers(camera, depthPass, forceLowQuality, mDoFrustumCulling, depthPass);
