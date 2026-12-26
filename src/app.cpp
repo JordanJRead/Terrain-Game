@@ -10,6 +10,7 @@
 #include "planephysics.h"
 #include "planegpu.h"
 #include "openglbuffer.h"
+#include "scopeddebuggroup.h"
 
 App::App(int screenWidth, int screenHeight, GLFWwindow* window)
 	: mCamera{ screenWidth, screenHeight, {0, 20, 0} } // x = 2883548 for farlands
@@ -17,7 +18,9 @@ App::App(int screenWidth, int screenHeight, GLFWwindow* window)
 	, mScreenWidth{ screenWidth }
 	, mScreenHeight{ screenHeight }
 	, mTerrainRenderer{ screenWidth, screenHeight, mCamera.getPosition() }
-	, mFramebuffer{ 1, screenWidth, screenHeight, GL_RGBA32F }
+	, mFramebufferA{ 1, screenWidth, screenHeight, GL_RGBA32F }
+	, mFramebufferB{ 1, screenWidth, screenHeight, GL_RGBA32F }
+	, mFramebufferC{ 1, screenWidth, screenHeight, GL_RGBA32F }
 {
 	glfwSetWindowUserPointer(mWindow, this);
 	glfwSetCursorPosCallback(mWindow, mousePositionCallback);
@@ -67,7 +70,9 @@ void App::loop() {
 		mCamera.move(mWindow, (float)deltaTime, physicsPlane);
 
 		/// Rendering
-		mFramebuffer.clear({0.5f, 0.5f, 0.5f, 1}, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		mFramebufferA.clear({ 0.5f, 0.5f, 0.5f, 1 }, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		mFramebufferB.clear({ 0.5f, 0.5f, 0.5f, 1 }, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		mFramebufferC.clear({ 0.5f, 0.5f, 0.5f, 1 }, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 		// UI
 		ImGui_ImplOpenGL3_NewFrame();
@@ -95,8 +100,8 @@ void App::loop() {
 		}
 
 		// Terrain
-		mTerrainRenderer.render(mCamera, (float)glfwGetTime(), mFramebuffer, mDebugFragPos);
-		if (mDebugFragPos != glm::ivec2{-1, -1}) {
+		mTerrainRenderer.render(mCamera, (float)glfwGetTime(), mFramebufferA, mDebugFragPos);
+		if (mDebugFragPos != glm::ivec2{ -1, -1 }) {
 			mDebugFragPos = glm::ivec2{ -1, -1 };
 		}
 
@@ -104,7 +109,14 @@ void App::loop() {
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 		glViewport(0, 0, mScreenWidth, mScreenHeight);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		mGammaShader.render(nullptr, mScreenQuad, mFramebuffer.getColourTex(0), mTerrainRenderer.getDeferredRenderer().getNoise());
+		mBloomSelectorShader.render(&mFramebufferB, mScreenQuad, mFramebufferA.getColourTex(0));
+
+		mBlurShader.render(&mFramebufferC, mScreenQuad, mFramebufferB.getColourTex(0), true, mTerrainRenderer.mBloomBlurStandardDeviation);
+		mBlurShader.render(&mFramebufferB, mScreenQuad, mFramebufferC.getColourTex(0), false, mTerrainRenderer.mBloomBlurStandardDeviation);
+
+		mAddShader.render(&mFramebufferC, mScreenQuad, mFramebufferA.getColourTex(0), mFramebufferB.getColourTex(0), 1, 1);
+
+		mGammaShader.render(nullptr, mScreenQuad, mFramebufferC.getColourTex(0), mTerrainRenderer.getDeferredRenderer().getNoise());
 
 		// Debug physics plane
 		if (mShowPhysicsPlane) {

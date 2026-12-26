@@ -121,6 +121,12 @@ namespace CommonBufferTypes {
 		float mountainSnowCutoff{};
 		float snowLineEase{};
 		float shellAmbientOcclusion{};
+		float sunSkyBrightnessFactor{};
+		float moonSkyBrightnessFactor{};
+		float dayBloomThreshold{};
+		float nightBloomThreshold{};
+		float bloomPercentageFalloff{};
+		float bloomStandardDeviation{};
 
 		static ArtisticParams getDefaultValue() {
 			return ArtisticParams{
@@ -140,7 +146,12 @@ namespace CommonBufferTypes {
 				.snowLineNoiseAmplitude = 2.75f,
 				.mountainSnowCutoff = 0.9f,
 				.snowLineEase = 4.5f,
-				.shellAmbientOcclusion = 0.2f
+				.shellAmbientOcclusion = 0.2f,
+				.sunSkyBrightnessFactor = 2,
+				.moonSkyBrightnessFactor = 10,
+				.dayBloomThreshold = 45,
+				.nightBloomThreshold = 0.2f,
+				.bloomPercentageFalloff = 0.5f,
 			};
 		}
 
@@ -203,8 +214,8 @@ namespace CommonBufferTypes {
 				.sunBrightness = 25.0f,
 				.moonColour = {255 / 255.0f, 255 / 255.0f, 255 / 255.0f},
 				.moonBrightness = 0.1f,
-				.starColour = {255 / 255.0f, 255 / 255.0f, 255 / 255.0f},
-				.starBrightness = 2
+				.starColour = {240 / 255.0f, 240 / 255.0f, 255 / 255.0f},
+				.starBrightness = 0.5f
 			};
 		}
 	};
@@ -226,8 +237,9 @@ namespace CommonBufferTypes {
 		float tanHalfFOVY{};
 		float dayTime{};
 		float nightStrength{};
+		float bloomBrightnessThreshold{};
 
-		void fromData(const CameraI& camera, glm::vec3 _dirToSun, float time, float dayTime) {
+		void fromData(const CameraI& camera, glm::vec3 _dirToSun, float time, float dayTime, float dayBloomThreshold, float nightBloomThreshold, float bloomInnerExp, float bloomOuterExp) {
 			viewMatrix = camera.getViewMatrix();
 			projectionMatrix = camera.getProjectionMatrix();
 			starRotationMatrix = glm::rotate(glm::mat4(1.0f), -MathHelper::PI * dayTime, { 0, 0, 1 });
@@ -244,6 +256,8 @@ namespace CommonBufferTypes {
 			tanHalfFOVY = glm::tan(camera.getFOVY() / 2);
 			this->dayTime = dayTime;
 			nightStrength = MathHelper::starBrightnessAtTime(dayTime);
+			float tightNightStrength = MathHelper::starBrightnessAtTime(dayTime, bloomInnerExp, bloomOuterExp);
+			bloomBrightnessThreshold = nightBloomThreshold * tightNightStrength + dayBloomThreshold * (1 - tightNightStrength);
 		}
 
 		bool operator==(const PerFrameInfo&) const = default;

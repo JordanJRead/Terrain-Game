@@ -11,6 +11,9 @@
 #include "shaders/shadergamma.h"
 #include "shaders/shaderline.h"
 #include "shaders/shadercircle.h"
+#include "shaders/shaderbloomselector.h"
+#include "shaders/shaderblur.h"
+#include "shaders/shaderadd.h"
 #include "interval.h"
 
 class App {
@@ -32,7 +35,12 @@ private:
 	ShaderGamma mGammaShader{ "assets/shaders/gamma.vert", "assets/shaders/gamma.frag" };
 	ShaderLine mLineShader{ "assets/shaders/line.vert", "assets/shaders/line.frag" };
 	ShaderCircle mCircleShader{ "assets/shaders/circle.vert", "assets/shaders/circle.frag" };
-	FramebufferColour mFramebuffer;
+	ShaderBloomSelector mBloomSelectorShader{ "assets/shaders/bloomselector.vert", "assets/shaders/bloomselector.frag" };
+	ShaderBlur mBlurShader{ "assets/shaders/blur.vert", "assets/shaders/blur.frag" };
+	ShaderAdd mAddShader{ "assets/shaders/add.vert", "assets/shaders/add.frag" };
+	FramebufferColour mFramebufferA;
+	FramebufferColour mFramebufferB;
+	FramebufferColour mFramebufferC;
 	VertexArrayScreenQuad mScreenQuad;
 	bool mIsCursorHidden{ true };
 	bool mShowPhysicsPlane{ false };

@@ -246,7 +246,10 @@
     <ClCompile Include="src\imgui_widgets.cpp" />
     <ClCompile Include="src\planephysics.cpp" />
     <ClCompile Include="src\planeunit.cpp" />
+    <ClCompile Include="src\shaders\shaderadd.cpp" />
     <ClCompile Include="src\shaders\shaderatmosphere.cpp" />
+    <ClCompile Include="src\shaders\shaderbloomselector.cpp" />
+    <ClCompile Include="src\shaders\shaderblur.cpp" />
     <ClCompile Include="src\shaders\shaderchunk.cpp" />
     <ClCompile Include="src\shaders\shadercircle.cpp" />
     <ClCompile Include="src\shaders\shaderi.cpp" />
@@ -278,8 +281,11 @@
     <ClInclude Include="include\noise.h" />
     <ClInclude Include="include\openglbuffer.h" />
     <ClInclude Include="include\scopeddebuggroup.h" />
+    <ClInclude Include="include\shaders\shaderadd.h" />
+    <ClInclude Include="include\shaders\shaderbloomselector.h" />
     <ClInclude Include="include\shaders\inputspace.h" />
     <ClInclude Include="include\shaders\shaderatmosphere.h" />
+    <ClInclude Include="include\shaders\shaderblur.h" />
     <ClInclude Include="include\shaders\shaderchunk.h" />
     <ClInclude Include="include\shaders\shaderchunkgeometry.h" />
     <ClInclude Include="include\shaders\shadercircle.h" />
@@ -330,8 +336,14 @@
     <ClInclude Include="include\volumes.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="assets\shaders\add.frag" />
+    <None Include="assets\shaders\add.vert" />
     <None Include="assets\shaders\atmosphere.frag" />
     <None Include="assets\shaders\atmosphere.vert" />
+    <None Include="assets\shaders\bloomselector.frag" />
+    <None Include="assets\shaders\bloomselector.vert" />
+    <None Include="assets\shaders\blur.frag" />
+    <None Include="assets\shaders\blur.vert" />
     <None Include="assets\shaders\circle.frag" />
     <None Include="assets\shaders\circle.vert" />
     <None Include="assets\shaders\deferred.frag" />

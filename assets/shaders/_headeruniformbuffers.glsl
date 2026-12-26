@@ -43,6 +43,11 @@ layout(std140, binding = 1) uniform ArtisticParams {
 	float mountainSnowCutoff;
 	float snowLineEase;
 	float shellAmbientOcclusion;
+	float sunSkyBrightnessFactor;
+	float moonSkyBrightnessFactor;
+	float dayBloomThreshold;
+	float nightBloomThreshold;
+	float bloomPercentageFalloff;
 } artisticParams;
 
 layout(std140, binding = 2) uniform WaterParams {
@@ -89,6 +94,7 @@ layout(std140, binding = 4) uniform PerFrameInfo {
 	float tanHalfFOVY;
 	float dayTime;
 	float nightStrength;
+	float bloomBrightnessThreshold;
 } perFrameInfo;
 
 layout(std430, binding = 5) buffer TerrainImagesInfo {
