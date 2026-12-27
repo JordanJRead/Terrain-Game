@@ -440,7 +440,7 @@ void TerrainRenderer::render(const CameraPlayer& camera, float time, const Frame
 			mPerFrameInfo.mValue.fromData(camera, dirToSun, time, mDayTime, mArtisticParams.mValue.dayBloomThreshold, mArtisticParams.mValue.nightBloomThreshold, mBloomInnerExp, mBloomOuterExp);
 			mPerFrameInfo.updateGPU();
 			glm::vec3 colour = { 0, 0, 0 };
-			colour[i] = 1;
+			colour[i % 3] = 1;
 			mShaderOrtho.render(&targetFramebuffer, orthoVertexArray, colour);
 		}
 	}
