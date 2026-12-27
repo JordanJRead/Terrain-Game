@@ -110,6 +110,7 @@ layout(std140, binding = 6) uniform AtmosphereInfo {
 	float centerY;
 	float rayleighDensityFalloff;
 	float mieDensityFalloff;
+	float falloffExponent;
 	float rayleighDensity;
 	float mieDensity;
 	float rayleighG;

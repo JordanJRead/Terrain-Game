@@ -129,9 +129,15 @@ void TerrainRenderer::updateAndRenderUI(const glm::vec3& cameraPos, bool renderU
 
 		mAtmosphereInfo.mValue.updateSphere(atmosphereWidthUI, atmosphereHeightUI);
 
-		ImGui::DragFloat("Rayleigh density falloff", &mAtmosphereInfo.mValue.rayleighDensityFalloff, 0.001f);
+		ImGui::DragFloat("Rayleigh density falloff", &mAtmosphereInfo.mValue.rayleighDensityFalloff, 0.01f);
 
-		ImGui::DragFloat("Mie density falloff", &mAtmosphereInfo.mValue.mieDensityFalloff, 0.001f);
+		ImGui::DragFloat("Mie density falloff", &mAtmosphereInfo.mValue.mieDensityFalloff, 0.01f);
+
+		ImGui::DragFloat("Falloff exponent noon", &mFalloffNoonExponent, 0.01f);
+
+		ImGui::DragFloat("Falloff exponent sunset", &mFalloffSunsetExponent, 0.01f);
+
+		ImGui::DragFloat("Sunset strength exponent", &mSunsetStrengthExponent, 0.01f);
 
 		float uiRayleighDensity = mAtmosphereInfo.mValue.rayleighDensity / 0.0001F;
 		ImGui::DragFloat("Rayleigh density scale", &uiRayleighDensity, 0.001f);
@@ -160,7 +166,6 @@ void TerrainRenderer::updateAndRenderUI(const glm::vec3& cameraPos, bool renderU
 		ImGui::DragFloat("Sun size", &mAtmosphereInfo.mValue.sunSizeDeg, 0.1f);
 
 		ImGui::End();
-		mAtmosphereInfo.updateGPU();
 
 		ImGui::Begin("Colours");
 
@@ -285,12 +290,6 @@ void TerrainRenderer::updateAndRenderUI(const glm::vec3& cameraPos, bool renderU
 
 		ImGui::Begin("Time");
 		ImGui::DragFloat("Day time", &mDayTime, 0.001f);
-		if (mDayTime < 0) {
-			mDayTime += 2;
-		}
-		else if (mDayTime > 2) {
-			mDayTime -= 2;
-		}
 		ImGui::End();
 
 
@@ -319,6 +318,17 @@ void TerrainRenderer::updateAndRenderUI(const glm::vec3& cameraPos, bool renderU
 		ImGui::End();
 		mShadowInfo.updateGPU();
 	}
+
+	if (mDayTime < 0) {
+		mDayTime += 2;
+	}
+	else if (mDayTime > 2) {
+		mDayTime -= 2;
+	}
+
+	float sunsetStrength = MathHelper::getSunsetStrength(mDayTime, mSunsetStrengthExponent);
+	mAtmosphereInfo.mValue.falloffExponent = mFalloffNoonExponent * (1 - sunsetStrength) + mFalloffSunsetExponent * sunsetStrength;
+	mAtmosphereInfo.updateGPU();
 
 	std::array<float, ImageCount> imageWorldSizes;
 	std::array<int, ImageCount> imagePixelDimensions;

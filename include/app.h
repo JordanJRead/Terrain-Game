@@ -31,6 +31,7 @@ private:
 	bool mIsUIVisible{ true };
 	Interval mFPSUpdateInterval{ 0.5 };
 	CameraPlayer mCamera;
+	float mDaysPerSecond{ 0 };
 	std::unique_ptr<TerrainRenderer> mTerrainRendererPtr; // This class is big, so we allocate it on the heap
 	TerrainRenderer& mTerrainRenderer;
 	GLFWwindow* mWindow;

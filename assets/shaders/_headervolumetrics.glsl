@@ -33,6 +33,7 @@ float rayleighDensityAtPoint(vec3 pos) {
 		return 0;
 	}
 	float norm = (distFromCenter - atmosphereInfo.minRadius) / (atmosphereInfo.maxRadius - atmosphereInfo.minRadius);
+	norm = pow(norm, atmosphereInfo.falloffExponent);
 	return exp(-atmosphereInfo.rayleighDensityFalloff * norm) * (1 - norm) * atmosphereInfo.rayleighDensity;
 }
 
@@ -46,6 +47,7 @@ float mieDensityAtPoint(vec3 pos) {
 		return 0;
 	}
 	float norm = (distFromCenter - atmosphereInfo.minRadius) / (atmosphereInfo.maxRadius - atmosphereInfo.minRadius);
+	norm = pow(norm, atmosphereInfo.falloffExponent);
 	return exp(-atmosphereInfo.mieDensityFalloff * norm) * (1 - norm) * atmosphereInfo.mieDensity;
 }
 

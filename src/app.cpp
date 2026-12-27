@@ -62,6 +62,8 @@ void App::loop() {
 
 		deltaTime = glfwGetTime() - prevFrame;
 		prevFrame = glfwGetTime();
+		mTerrainRenderer.mDayTime += deltaTime * mDaysPerSecond;
+
 		//-385 1703 - cool thing
 		// Physics
 		PlanePhysics physicsPlane{ 30, mCamera.getPosition(), 10, mTerrainRenderer.getTerrainParams(), mTerrainRenderer.getTerrainScale() };
@@ -89,6 +91,10 @@ void App::loop() {
 
 			ImGui::Begin("FPS");
 			ImGui::Text(std::to_string((int)mDisplayFPS).c_str());
+			ImGui::End();
+
+			ImGui::Begin("Auto Time");
+			ImGui::DragFloat("Days per second", &mDaysPerSecond, 0.001f, 0);
 			ImGui::End();
 
 			if (mFPSUpdateInterval.update(deltaTime)) {

@@ -35,6 +35,8 @@ namespace MathHelper {
 
 	float starBrightnessAtTime(float time, float exp = 30, float totalExp = 1);
 
+	float getSunsetStrength(float time, float exponent);
+
 	glm::vec3 getClosestWorldStepPosition(const glm::vec3 pos, float stepSize);
 
 	glm::vec3 getDirToSun(float dayTime);

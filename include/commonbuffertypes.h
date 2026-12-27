@@ -278,6 +278,7 @@ namespace CommonBufferTypes {
 		float centerY{};
 		float rayleighDensityFalloff{};
 		float mieDensityFalloff{};
+		float falloffExponent{};
 		float rayleighDensity{};
 		float mieDensity{};
 		float rayleighG{};
@@ -305,19 +306,21 @@ namespace CommonBufferTypes {
 
 		bool operator==(const AtmosphereInfo&) const = default;
 
-		static AtmosphereInfo getDefaultValue() {
+		static AtmosphereInfo getDefaultValue(float time, float noonExponent, float sunsetExponent, float sunsetStrengthExponent) {
 			float height{ 72144 };
 			float width{ 2151231 };
 			float maxRadius = MathHelper::getRadiusFromChordWidthAndHeight(width, height);
+			float sunsetStrength = MathHelper::getSunsetStrength(time, sunsetStrengthExponent);
 			return AtmosphereInfo{
 				.rayleighScattering = { 3, 28, 66 },
 				.mieScattering = { 1, 1, 1 },
 				.maxRadius = maxRadius,
 				.minRadius = maxRadius - height,
 				.centerY = height - maxRadius,
-				.rayleighDensityFalloff = 1,
+				.rayleighDensityFalloff = 30,
 				.mieDensityFalloff = 5,
-				.rayleighDensity = 0.004f * 0.0001F,
+				.falloffExponent = noonExponent * (1 - sunsetStrength) + sunsetExponent * sunsetStrength,
+				.rayleighDensity = 0.005f * 0.0001F,
 				.mieDensity = 0,// 0.06f * 0.0001F,
 				.rayleighG = 0,
 				.mieG = 0.957f,

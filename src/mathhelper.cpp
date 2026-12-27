@@ -73,6 +73,10 @@ float MathHelper::starBrightnessAtTime(float time, float exp, float totalExp) {
 	return pow((0 <= time && time <= 1) ? (pow(2, exp - 1) * pow(time - 0.5, exp)) : (-pow(2, exp - 1) * pow(time - 1.5, exp)) + 1, totalExp);
 }
 
+float MathHelper::getSunsetStrength(float time, float exponent) {
+	return pow((cos(2 * PI * time) + 1) / 2.0f, exponent);
+}
+
 int MathHelper::getClosestInt(float x) {
 	return int(round(x) + 0.1 * (x < 0 ? -1 : 1));
 }

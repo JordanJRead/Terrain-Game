@@ -45,9 +45,13 @@ private:
 	void renderTerrain(const FramebufferI& targetFramebuffer, const CameraI& camera, const glm::vec3& playerCameraPosition, ShaderChunk& terrainShader, ShaderChunk& waterShader, const glm::vec3& dirToSun, float time, bool depthPass = false, bool forceLowQuality = false);
 
 public:
+	float mDayTime{ 0.75f };
 	float mBloomBlurStandardDeviation{ 10 };
 	float mBloomInnerExp{ 30 };
 	float mBloomOuterExp{ 3 };
+	float mFalloffNoonExponent{ 1.5f };
+	float mFalloffSunsetExponent{ 4.0f };
+	float mSunsetStrengthExponent{ 30.0f };
 
 private:
 	// GPU buffers
@@ -57,7 +61,7 @@ private:
 	OpenGLBuffer<CommonBufferTypes::ColourParams>                mColourParams{ 3, BufferTypes::uniform, CommonBufferTypes::ColourParams::getDefaultValue() };
 	OpenGLBuffer<CommonBufferTypes::PerFrameInfo>                mPerFrameInfo{ 4, BufferTypes::uniform };
 	OpenGLBuffer<CommonBufferTypes::TerrainImagesInfo>           mTerrainImagesInfo{ 5, BufferTypes::ssbo };
-	OpenGLBuffer<CommonBufferTypes::AtmosphereInfo>              mAtmosphereInfo{ 6, BufferTypes::uniform, CommonBufferTypes::AtmosphereInfo::getDefaultValue() };
+	OpenGLBuffer<CommonBufferTypes::AtmosphereInfo>              mAtmosphereInfo{ 6, BufferTypes::uniform, CommonBufferTypes::AtmosphereInfo::getDefaultValue(mDayTime, mFalloffNoonExponent, mFalloffSunsetExponent, mSunsetStrengthExponent) };
 	OpenGLBuffer<CommonBufferTypes::ShadowInfo>                  mShadowInfo{ 7, BufferTypes::ssbo, CommonBufferTypes::ShadowInfo::getDefaultValue() };
 	ChunkManager                                                 mChunkManager{ 8, 3, 5000.0f, 205, mTerrainParams.mValue };
 	StarManager                                                  mStarManager{ 9 };
@@ -81,7 +85,6 @@ private:
 
 	VertexArrayScreenQuad mScreenQuad;
 	int mShellCount{ 30 };
-	float mDayTime{ 0.75f };
 	bool mDoDeferredRendering{ true };
 	bool mDoFrustumCulling{ true };
 	TerrainImageSet mTerrainImageSet;
