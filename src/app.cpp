@@ -109,14 +109,21 @@ void App::loop() {
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 		glViewport(0, 0, mScreenWidth, mScreenHeight);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		mBloomSelectorShader.render(&mFramebufferB, mScreenQuad, mFramebufferA.getColourTex(0));
 
-		mBlurShader.render(&mFramebufferC, mScreenQuad, mFramebufferB.getColourTex(0), true, mTerrainRenderer.mBloomBlurStandardDeviation);
-		mBlurShader.render(&mFramebufferB, mScreenQuad, mFramebufferC.getColourTex(0), false, mTerrainRenderer.mBloomBlurStandardDeviation);
+		{
+			ScopedDebugGroup d{ "bloom" };
+			mBloomSelectorShader.render(&mFramebufferB, mScreenQuad, mFramebufferA.getColourTex(0));
 
-		mAddShader.render(&mFramebufferC, mScreenQuad, mFramebufferA.getColourTex(0), mFramebufferB.getColourTex(0), 1, 1);
+			mBlurShader.render(&mFramebufferC, mScreenQuad, mFramebufferB.getColourTex(0), true, mTerrainRenderer.mBloomBlurStandardDeviation);
+			mBlurShader.render(&mFramebufferB, mScreenQuad, mFramebufferC.getColourTex(0), false, mTerrainRenderer.mBloomBlurStandardDeviation);
 
-		mGammaShader.render(nullptr, mScreenQuad, mFramebufferC.getColourTex(0), mTerrainRenderer.getDeferredRenderer().getNoise());
+			mAddShader.render(&mFramebufferC, mScreenQuad, mFramebufferA.getColourTex(0), mFramebufferB.getColourTex(0), 1, 1);
+		}
+
+		{
+			ScopedDebugGroup d{ "gamma and stuff" };
+			mGammaShader.render(nullptr, mScreenQuad, mFramebufferC.getColourTex(0), mTerrainRenderer.getDeferredRenderer().getNoise());
+		}
 
 		// Debug physics plane
 		if (mShowPhysicsPlane) {
