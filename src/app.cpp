@@ -153,7 +153,7 @@ void App::loop() {
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
 		// Print
-		if (glfwGetKey(mWindow, GLFW_KEY_P) == GLFW_PRESS) {
+		if (!mIsTextBoxActive && glfwGetKey(mWindow, GLFW_KEY_P) == GLFW_PRESS) {
 			// Read data
 			glBindFramebuffer(GL_FRAMEBUFFER, 0);
 			glReadBuffer(GL_BACK);
