@@ -132,20 +132,22 @@ void App::loop() {
 			mPhysicsShader.render(nullptr, gpuPlane);
 		}
 
-		ImGui::Begin("Photo Capture");
+		if (mIsUIVisible) {
+			ImGui::Begin("Photo Capture");
 
-		std::string fileName{ mPhotoOutputPath.filename().string() };
-		ImGui::InputText("Output file name", &fileName);
-		mIsTextBoxActive = ImGui::IsItemActive();
+			std::string fileName{ mPhotoOutputPath.filename().string() };
+			ImGui::InputText("Output file name", &fileName);
+			mIsTextBoxActive = ImGui::IsItemActive();
 
-		// Force .png
-		if (fileName.size() < 4 || fileName.substr(fileName.size() - 4, 4) != ".png") {
-			fileName.append(".png");
+			// Force .png
+			if (fileName.size() < 4 || fileName.substr(fileName.size() - 4, 4) != ".png") {
+				fileName.append(".png");
+			}
+
+			mPhotoOutputPath.replace_filename(fileName);
+
+			ImGui::End();
 		}
-
-		mPhotoOutputPath.replace_filename(fileName);
-
-		ImGui::End();
 
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
