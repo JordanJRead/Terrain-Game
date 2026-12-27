@@ -215,6 +215,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\OpenGLRenderer\Common\src\vendor\imgui\imgui_stdlib.cpp" />
     <ClCompile Include="include\heightfunction.cpp" />
     <ClCompile Include="include\planegpu.h" />
     <ClCompile Include="include\uimanagerdeprecated.h" />
@@ -270,6 +271,7 @@
     <Library Include="libraries\glfw3dll.lib" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\OpenGLRenderer\Common\include\imgui\imgui_stdlib.h" />
     <ClInclude Include="include\chunksbuffernoshells.h" />
     <ClInclude Include="include\chunkmanager.h" />
     <ClInclude Include="include\commonbuffertypes.h" />
@@ -324,6 +326,7 @@
     <ClInclude Include="include\shadowmapper.h" />
     <ClInclude Include="include\shellqualityset.h" />
     <ClInclude Include="include\starmanager.h" />
+    <ClInclude Include="include\stbimage\stb_image_write.h" />
     <ClInclude Include="include\stb_include.h" />
     <ClInclude Include="include\chunksbuffer.h" />
     <ClInclude Include="include\terrainimage.h" />

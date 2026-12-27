@@ -38,7 +38,7 @@ public:
 	glm::mat4 getProjectionMatrix() const override;
 
 	void mouseCallback(GLFWwindow* window, double xPos, double yPos, bool isCursorHidden);
-	void move(GLFWwindow* window, float deltaTime, PlanePhysics& physicsPlane);
+	void move(GLFWwindow* window, float deltaTime, PlanePhysics& physicsPlane, bool useInput);
 	void toggleFreecam();
 	glm::vec3 getForward() const;
 	float getNearPlaneDist() const override { return mNear; }

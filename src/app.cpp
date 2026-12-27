@@ -11,13 +11,17 @@
 #include "planegpu.h"
 #include "openglbuffer.h"
 #include "scopeddebuggroup.h"
+#include "imgui/imgui_stdlib.h"
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "stbimage/stb_image_write.h"
 
 App::App(int screenWidth, int screenHeight, GLFWwindow* window)
 	: mCamera{ screenWidth, screenHeight, {0, 20, 0} } // x = 2883548 for farlands
 	, mWindow{ window }
 	, mScreenWidth{ screenWidth }
 	, mScreenHeight{ screenHeight }
-	, mTerrainRenderer{ screenWidth, screenHeight, mCamera.getPosition() }
+	, mTerrainRendererPtr{ std::make_unique<TerrainRenderer>(screenWidth, screenHeight, mCamera.getPosition()) }
+	, mTerrainRenderer{ *mTerrainRendererPtr }
 	, mFramebufferA{ 1, screenWidth, screenHeight, GL_RGBA32F }
 	, mFramebufferB{ 1, screenWidth, screenHeight, GL_RGBA32F }
 	, mFramebufferC{ 1, screenWidth, screenHeight, GL_RGBA32F }
@@ -40,9 +44,6 @@ App::App(int screenWidth, int screenHeight, GLFWwindow* window)
 void App::handleInput() {
 	if (glfwGetKey(mWindow, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
 		glfwSetWindowShouldClose(mWindow, 1);
-	}
-	if (glfwGetKey(mWindow, GLFW_KEY_R) == GLFW_PRESS) {
-		int x = 0;
 	}
 }
 
@@ -67,7 +68,7 @@ void App::loop() {
 
 		/// Input
 		handleInput();
-		mCamera.move(mWindow, (float)deltaTime, physicsPlane);
+		mCamera.move(mWindow, (float)deltaTime, physicsPlane, !mIsTextBoxActive);
 
 		/// Rendering
 		mFramebufferA.clear({ 0.5f, 0.5f, 0.5f, 1 }, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -131,25 +132,46 @@ void App::loop() {
 			mPhysicsShader.render(nullptr, gpuPlane);
 		}
 
-		//auto debugData{ mTerrainRenderer.getDebugData() };
-		//if (debugData.hasData) {
-		//	glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 0, -1, "Debug Line");
-		//	mLineShader.render(nullptr, debugData.worldStart, debugData.worldEnd, InputSpace::World, { 0, 0, 1 }, { 1, 0, 0 });
-		//	int w, h;
-		//	glfwGetFramebufferSize(mWindow, &w, &h);
+		ImGui::Begin("Photo Capture");
 
-		//	for (size_t i{ 0 }; i < debugData.currentPointCount; ++i) {
-		//		float t{ debugData.pointLine[i].w };
-		//		mCircleShader.render(nullptr, debugData.pointLine[i], 0.01f, InputSpace::World, t * glm::vec3{0, 0, 1}, (float)w / h);
-		//		mCircleShader.render(nullptr, debugData.pointScene[i], 0.01f, InputSpace::World, t * glm::vec3{ 0, 1, 0 }, (float)w / h);
-		//		mCircleShader.render(nullptr, glm::vec4{ debugData.pointUV[i], 0, 1 }, 0.01f, InputSpace::UV, t * glm::vec3{ 1, 1, 0 }, (float)w / h);
-		//	}
-		//	mCircleShader.render(nullptr, debugData.worldEnd, 0.013f, InputSpace::World, { 1, 1, 1 }, (float)w / h);
-		//	glPopDebugGroup();
-		//}
+		std::string fileName{ mPhotoOutputPath.filename().string() };
+		ImGui::InputText("Output file name", &fileName);
+		mIsTextBoxActive = ImGui::IsItemActive();
+
+		// Force .png
+		if (fileName.size() < 4 || fileName.substr(fileName.size() - 4, 4) != ".png") {
+			fileName.append(".png");
+		}
+
+		mPhotoOutputPath.replace_filename(fileName);
+
+		ImGui::End();
 
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+		// Print
+		if (glfwGetKey(mWindow, GLFW_KEY_P) == GLFW_PRESS) {
+			// Read data
+			glBindFramebuffer(GL_FRAMEBUFFER, 0);
+			glReadBuffer(GL_BACK);
+			glPixelStorei(GL_PACK_ALIGNMENT, 1);
+			std::vector<uint8_t> data(mScreenWidth * mScreenHeight * 3);
+			glReadPixels(0, 0, mScreenWidth, mScreenHeight, GL_RGB, GL_UNSIGNED_BYTE, &(data[0]));
+
+			// Force valid / unique file name
+			if (mPhotoOutputPath.filename().string().size() == 4) {
+				mPhotoOutputPath.replace_filename("_" + mPhotoOutputPath.filename().string());
+			}
+			while (std::filesystem::is_regular_file(mPhotoOutputPath)) {
+				mPhotoOutputPath.replace_filename(mPhotoOutputPath.stem().string() + "_copy" + mPhotoOutputPath.extension().string());
+			}
+
+			// Write
+			stbi_flip_vertically_on_write(1);
+			stbi_write_png(mPhotoOutputPath.string().data(), mScreenWidth, mScreenHeight, 3, &(data[0]), 3 * mScreenWidth);
+		}
+
 		glfwSwapBuffers(mWindow);
 		glfwPollEvents();
 	}

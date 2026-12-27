@@ -7,9 +7,9 @@
 
 CameraPlayer::CameraPlayer(int screenWidth, int screenHeight, const glm::vec3& position, float speed, float sens)
 	: mPosition{ position }
-	, mSpeed{ speed } 
+	, mSpeed{ speed }
 	, mSens{ sens }
-, mAspectRatio{ static_cast<float>(screenWidth) / screenHeight }
+	, mAspectRatio{ static_cast<float>(screenWidth) / screenHeight }
 {
 	mYaw = 3.1415926535897932384626433832795f / 2.0f;
 }
@@ -50,7 +50,7 @@ glm::mat4 CameraPlayer::getViewMatrix() const {
 
 glm::mat4 CameraPlayer::getProjectionMatrix() const {
 	return glm::perspective(mFOVYRad, mAspectRatio, mNear, mFar);
-} 
+}
 
 glm::vec3 CameraPlayer::getForward() const {
 	return {
@@ -64,12 +64,14 @@ void CameraPlayer::toggleFreecam() {
 	mIsFreecam = !mIsFreecam;
 }
 
-void CameraPlayer::move(GLFWwindow* window, float deltaTime, PlanePhysics& physicsPlane) {
-	if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) {
-		mSpeed += 100 * deltaTime;
-	}
-	if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) {
-		mSpeed -= 100 * deltaTime;
+void CameraPlayer::move(GLFWwindow* window, float deltaTime, PlanePhysics& physicsPlane, bool useInput) {
+	if (useInput) {
+		if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) {
+			mSpeed += 100 * deltaTime;
+		}
+		if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) {
+			mSpeed -= 100 * deltaTime;
+		}
 	}
 
 	if (mSpeed <= 0) {
@@ -84,42 +86,45 @@ void CameraPlayer::move(GLFWwindow* window, float deltaTime, PlanePhysics& physi
 
 	glm::vec3 left{ forward.x, 0, forward.z };
 	left = glm::normalize(left);
-	left = glm::rotate(glm::identity<glm::mat4>(), glm::radians(90.0f), glm::vec3{0, 1, 0}) * glm::vec4{left.x, left.y, left.z, 1};
+	left = glm::rotate(glm::identity<glm::mat4>(), glm::radians(90.0f), glm::vec3{ 0, 1, 0 }) * glm::vec4{ left.x, left.y, left.z, 1 };
 
 	if (mJumpCooldown > 0)
 		mJumpCooldown -= deltaTime;
 
-	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
-		if (mIsFreecam)
-			move += forward;
-		else
-			move += flatForward;
-	}
-	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
-		if (mIsFreecam)
-			move -= forward;
-		else
-			move -= flatForward;
-	}
-	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
-		move += left;
-	}
-	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
-		move -= left;
-	}
-	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) {
-		if (mIsFreecam)
-			move += glm::vec3{ 0, 1, 0 };
-		else if (mJumpCooldown <= 0 && mPhysicsObject.isGrounded()) {
-			mPhysicsObject.incrementGravityVelocity(4);
-			mJumpCooldown = 0.2;
+	if (useInput) {
+		if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
+			if (mIsFreecam)
+				move += forward;
+			else
+				move += flatForward;
+		}
+		if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
+			if (mIsFreecam)
+				move -= forward;
+			else
+				move -= flatForward;
+		}
+		if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
+			move += left;
+		}
+		if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
+			move -= left;
+		}
+		if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) {
+			if (mIsFreecam)
+				move += glm::vec3{ 0, 1, 0 };
+			else if (mJumpCooldown <= 0 && mPhysicsObject.isGrounded()) {
+				mPhysicsObject.incrementGravityVelocity(4);
+				mJumpCooldown = 0.2;
+			}
+		}
+		if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_C) == GLFW_PRESS) {
+			if (mIsFreecam)
+				move -= glm::vec3{ 0, 1, 0 };
 		}
 	}
-	if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_C) == GLFW_PRESS) {
-		if (mIsFreecam)
-			move -= glm::vec3{ 0, 1, 0 };
-	}
- 	if (glm::length(move) != 0)
+
+	if (glm::length(move) != 0)
 		move = glm::normalize(move);
 	const glm::vec3 displacement{ move * mSpeed * deltaTime };
 

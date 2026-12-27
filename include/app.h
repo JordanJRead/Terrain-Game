@@ -15,6 +15,8 @@
 #include "shaders/shaderblur.h"
 #include "shaders/shaderadd.h"
 #include "interval.h"
+#include <filesystem>
+#include <memory>
 
 class App {
 public:
@@ -29,7 +31,8 @@ private:
 	bool mIsUIVisible{ true };
 	Interval mFPSUpdateInterval{ 0.5 };
 	CameraPlayer mCamera;
-	TerrainRenderer mTerrainRenderer;
+	std::unique_ptr<TerrainRenderer> mTerrainRendererPtr; // This class is big, so we allocate it on the heap
+	TerrainRenderer& mTerrainRenderer;
 	GLFWwindow* mWindow;
 	ShaderPlane mPhysicsShader{ "assets/shaders/physics.vert", "assets/shaders/physics.frag" };
 	ShaderGamma mGammaShader{ "assets/shaders/gamma.vert", "assets/shaders/gamma.frag" };
@@ -38,6 +41,8 @@ private:
 	ShaderBloomSelector mBloomSelectorShader{ "assets/shaders/bloomselector.vert", "assets/shaders/bloomselector.frag" };
 	ShaderBlur mBlurShader{ "assets/shaders/blur.vert", "assets/shaders/blur.frag" };
 	ShaderAdd mAddShader{ "assets/shaders/add.vert", "assets/shaders/add.frag" };
+	std::filesystem::path mPhotoOutputPath{ "./photos/.png" };
+	bool mIsTextBoxActive{ false };
 	FramebufferColour mFramebufferA;
 	FramebufferColour mFramebufferB;
 	FramebufferColour mFramebufferC;
@@ -62,21 +67,26 @@ private:
 
 	static void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods) {
 		App& app{ *static_cast<App*>(glfwGetWindowUserPointer(window)) };
-		if (key == GLFW_KEY_R && action == GLFW_PRESS) {
-			if (app.mIsCursorHidden)
-				glfwSetInputMode(app.mWindow, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-			else
-				glfwSetInputMode(app.mWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-			app.mIsCursorHidden = !app.mIsCursorHidden;
+
+		if (!app.mIsTextBoxActive) {
+			if (key == GLFW_KEY_R && action == GLFW_PRESS) {
+				if (app.mIsCursorHidden)
+					glfwSetInputMode(app.mWindow, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+				else
+					glfwSetInputMode(app.mWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+				app.mIsCursorHidden = !app.mIsCursorHidden;
+			}
+
+			if (key == GLFW_KEY_H && action == GLFW_PRESS) {
+				app.mIsUIVisible = !app.mIsUIVisible;
+			}
+
+			if (key == GLFW_KEY_F && action == GLFW_PRESS) {
+				app.mCamera.toggleFreecam();
+			}
 		}
 
-		if (key == GLFW_KEY_H && action == GLFW_PRESS) {
-			app.mIsUIVisible = !app.mIsUIVisible;
-		}
-
-		if (key == GLFW_KEY_F && action == GLFW_PRESS) {
-			app.mCamera.toggleFreecam();
-		}
+		ImGui_ImplGlfw_KeyCallback(window, key, scancode, action, mods);
 	}
 	void handleInput();
 };
