@@ -22,7 +22,7 @@ ChunkManager::ChunkManager(int bufferBindingIndex, int qualityCount, float terra
 }
 
 void ChunkManager::renderUI() {
-	ImGui::DragFloat("Span", &mTerrainSpan, 1, 1, 100000);
+	ImGui::DragFloat("Span", &mTerrainSpan, 30, 1, 100000);
 	ImGui::DragInt("Count", &mChunkCount, 1, 1, 1000);
 
 	float chunkWidth{ mTerrainSpan / mChunkCount };
