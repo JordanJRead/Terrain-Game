@@ -325,7 +325,7 @@ namespace CommonBufferTypes {
 				.rayleighG = 0,
 				.mieG = 0.957f,
 				.rayAtmosphereStepCount = 20,
-				.raySunStepCount = 3,
+				.raySunStepCount = 6,
 				.brightness = 25,
 				.ditherStrength = 1.8f,
 				.sunSizeDeg = 2.65f
